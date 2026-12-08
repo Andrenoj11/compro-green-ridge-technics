@@ -31,6 +31,7 @@ import {
   pageInfo,
   common,
   company,
+  careers,
   profile,
   type Locale,
 } from "@/lib/content";
@@ -595,9 +596,59 @@ function Careers({ locale }: { locale: Locale }) {
               </h2>
             </div>
             <span className="status-pill">
-              0 {t(locale, "pages.open_positions")}
+              {careers.jobs.length} {t(locale, "pages.open_positions")}
             </span>
           </div>
+          {careers.jobs.length ? (
+            <>
+              <p className="jobs-intro">{t(locale, "careers.intro")}</p>
+              <div className="job-list">
+                {careers.jobs.map((job, index) => (
+                  <article className="job-card" id={job.slug} key={job.slug} data-reveal>
+                    <div className="job-card-head">
+                      <span className="job-index">{String(index + 1).padStart(2, "0")}</span>
+                      <div className="job-title">
+                        <h3>{job.title}</h3>
+                        <p>{text(job.summary, locale)}</p>
+                        <ul className="job-tags">
+                          {job.tags.map((tag) => <li key={tag.en}>{text(tag, locale)}</li>)}
+                        </ul>
+                      </div>
+                      <a className="button button-green" href={careers.applyUrl} target="_blank" rel="noopener noreferrer">
+                        <span>{t(locale, "careers.apply_now")}</span>
+                        <ArrowUpRight size={18} aria-hidden="true" />
+                      </a>
+                    </div>
+                    <details className="job-details">
+                      <summary>{t(locale, "careers.view_details")}<span aria-hidden="true" /></summary>
+                      <div className="job-body">
+                        <div className="job-columns">
+                          <div>
+                            <h4>{t(locale, "careers.responsibilities")}</h4>
+                            <ul>{job.responsibilities.map((item) => <li key={item.en}>{text(item, locale)}</li>)}</ul>
+                          </div>
+                          <div>
+                            <h4>{t(locale, "careers.qualifications")}</h4>
+                            <ul>{job.qualifications.map((item) => <li key={item.en}>{text(item, locale)}</li>)}</ul>
+                          </div>
+                        </div>
+                        <div className="job-advantages">
+                          <h4>{t(locale, "careers.added_advantages")}</h4>
+                          <ul className="job-tags">
+                            {job.advantages.map((item) => <li key={item.en}>{text(item, locale)}</li>)}
+                          </ul>
+                        </div>
+                      </div>
+                    </details>
+                  </article>
+                ))}
+              </div>
+              <p className="jobs-apply-note">
+                {t(locale, "careers.apply_note")}{" "}
+                <a href={careers.applyUrl} target="_blank" rel="noopener noreferrer">{careers.applyUrl.replace("https://", "")}</a>
+              </p>
+            </>
+          ) : (
           <div className="empty-state">
             <BriefcaseBusiness size={35} strokeWidth={1.2} />
             <h3>
@@ -610,6 +661,7 @@ function Careers({ locale }: { locale: Locale }) {
               {t(locale, "pages.get_to_know_green_ridge")}
             </TextLink>
           </div>
+          )}
         </div>
       </section>
     </>

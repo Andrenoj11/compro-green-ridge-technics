@@ -11,6 +11,38 @@ export const company = {
   serviceAreas: ["Jabodetabek", "Batam"],
 };
 
+// Open positions follow the December 2026 LinkedIn hiring post. Empty `jobs` shows the "no open positions" state.
+// The post states no deadline; validThrough defaults to 60 days after posting.
+export const careers = {
+  applyUrl: "https://bit.ly/KandidatJuniorComissioningEngineer_ProposalEngineer",
+  datePosted: "2026-12-08",
+  validThrough: "2027-02-06",
+  jobs: [
+    {
+      slug: "proposal-engineer",
+      title: "Proposal Engineer",
+      summary: m("careers.proposal.summary"),
+      experience: m("careers.proposal.experience"),
+      tags: [m("careers.education"), m("careers.proposal.experience"), m("careers.proposal.focus")],
+      monthsOfExperience: 12,
+      responsibilities: [m("careers.proposal.r1"), m("careers.proposal.r2"), m("careers.proposal.r3"), m("careers.proposal.r4"), m("careers.proposal.r5"), m("careers.proposal.r6")],
+      qualifications: [m("careers.degree"), m("careers.proposal.q2"), m("careers.proposal.q3"), m("careers.proposal.q4"), m("careers.proposal.q5"), m("careers.proposal.q6")],
+      advantages: [m("careers.proposal.a1"), m("careers.autocad"), m("careers.proposal.a3"), m("careers.proposal.a4")],
+    },
+    {
+      slug: "junior-commissioning-engineer",
+      title: "Junior Commissioning Engineer",
+      summary: m("careers.junior.summary"),
+      experience: m("careers.junior.experience"),
+      tags: [m("careers.education"), m("careers.junior.experience"), m("careers.junior.focus")],
+      monthsOfExperience: 0,
+      responsibilities: [m("careers.junior.r1"), m("careers.junior.r2"), m("careers.junior.r3"), m("careers.junior.r4"), m("careers.junior.r5"), m("careers.junior.r6")],
+      qualifications: [m("careers.degree"), m("careers.junior.q2"), m("careers.junior.q3"), m("careers.junior.q4"), m("careers.junior.q5"), m("careers.junior.q6")],
+      advantages: [m("careers.junior.a1"), m("careers.autocad"), m("careers.junior.a3"), m("careers.junior.a4")],
+    },
+  ],
+};
+
 export const navigation = [
   { path: "", label: m("content.home") },
   { path: "about", label: m("content.about_us") },

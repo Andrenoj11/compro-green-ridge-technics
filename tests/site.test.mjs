@@ -192,6 +192,17 @@ test('about page includes the company profile, four missions, and director state
   assert.doesNotMatch(html, /OUR DRAFT VISION|initial presentation concept/);
 });
 
+test('careers page lists the open positions with an apply link and JobPosting data in every locale', async () => {
+  for (const locale of ['id', 'en', 'ar', 'zh']) {
+    const html = await (await get(`/${locale}/careers`)).text();
+    for (const phrase of ['Proposal Engineer', 'Junior Commissioning Engineer', 'href="https://bit.ly/KandidatJuniorComissioningEngineer_ProposalEngineer"', 'id="proposal-engineer"', 'id="junior-commissioning-engineer"']) assert.ok(html.includes(phrase), `${locale}: ${phrase}`);
+    const graph = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])['@graph'];
+    const postings = graph.filter(item => item['@type'] === 'JobPosting');
+    assert.deepEqual(postings.map(item => item.title), ['Proposal Engineer', 'Junior Commissioning Engineer'], locale);
+    for (const posting of postings) for (const field of ['description', 'datePosted', 'validThrough', 'hiringOrganization', 'jobLocation']) assert.ok(posting[field], `${locale} ${posting.title}: ${field}`);
+  }
+});
+
 test('the service catalog matches all four Services groups in the PDF', async () => {
   const expected = { management: ['Management Services', 'Project Management Handling', 'MEP Assessment'], inspection: ['Inspection Services', 'Welding Inspection', 'Equipment Fire Inspection'], testing: ['System Test Services', 'Pressure Test for Piping System', 'Indoor Air Quality', 'Testing, Adjusting and Balancing', 'Breaker Test', 'Room Integrity Test', 'Duct Air Leakage Pressure Test', 'Transmitter Verification'], commissioning: ['Commissioning Services', 'Commissioning for Mechanical System', 'Commissioning for Plumbing System', 'Commissioning for BMS System'] };
   for (const [slug, phrases] of Object.entries(expected)) {
