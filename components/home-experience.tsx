@@ -6,7 +6,7 @@ import { t } from "@/lib/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Check, Crosshair, Layers3, ShieldCheck } from "lucide-react";
-import { type Locale, url, m, text, services } from "@/lib/content";
+import { type Locale, type Localized, url, m, text } from "@/lib/content";
 import { ButtonLink, Eyebrow, Photo, ServiceIcon } from "./ui";
 
 const phrases = [m("home-experience.system_is_ready"), m("home-experience.detail_is_measured"), m("home-experience.function_is_tested")];
@@ -86,9 +86,9 @@ function EngineeringDiagram({ locale }: { locale: Locale }) {
   </div>;
 }
 
-export function HomeHero({ locale }: { locale: Locale }) {
+export function HomeHero({ locale, image, alt }: { locale: Locale; image: string; alt?: Localized }) {
   return <section className="home-hero home-hero-engineered">
-    <Photo src="/images/data-center.jpg" locale={locale} priority className="hero-photo" />
+    <Photo src={image} alt={alt} locale={locale} priority className="hero-photo" />
     <div className="hero-shade" /><div className="hero-grid" aria-hidden="true" />
     <div className="container engineered-content">
       <div className="hero-copy">
@@ -109,23 +109,29 @@ const needs = [
  { slug: "commissioning", label: m("home-experience.operational_readiness"), question: m("home-experience.are_your_systems_ready_to_work_together") },
 ];
 
-export function NeedsExplorer({ locale }: { locale: Locale }) {
+export type NeedService = { slug: string; icon: string; name: Localized; description: Localized; scope: Localized[] };
+
+export function NeedsExplorer({ locale, services }: { locale: Locale; services: NeedService[] }) {
   const [selected, setSelected] = useState(0);
   const buttons = useRef<Array<HTMLButtonElement | null>>([]);
 
-  const need = needs[selected];
-  const service = services.find(item => item.slug === need.slug)!;
+  // Only offer needs whose service is published in the CMS.
+  const available = needs.flatMap(item => { const service = services.find(s => s.slug === item.slug); return service ? [{ ...item, service }] : []; });
+  if (!available.length) return null;
+  const current = Math.min(selected, available.length - 1);
+  const need = available[current];
+  const service = need.service;
   return <section className="needs-section section" id="find-your-service"><div className="container">
     <div className="needs-heading"><div><Eyebrow>{t(locale, "home-experience.start_with_your_requirements")}</Eyebrow><h2>{t(locale, "home-experience.what_do_you_need_to_verify")}</h2></div><p>{t(locale, "home-experience.choose_your_focus_find_the_right_approach")}</p></div>
-    <div className="needs-layout"><div className="needs-options" role="tablist" aria-label={t(locale, "home-experience.your_facility_requirements")} aria-orientation="vertical">{needs.map((item, index) => <button key={item.slug} ref={element => { buttons.current[index] = element; }} id={`need-tab-${item.slug}`} type="button" role="tab" aria-selected={index === selected} aria-controls="need-panel" tabIndex={index === selected ? 0 : -1} onClick={() => setSelected(index)} onKeyDown={event => {
+    <div className="needs-layout"><div className="needs-options" role="tablist" aria-label={t(locale, "home-experience.your_facility_requirements")} aria-orientation="vertical">{available.map((item, index) => <button key={item.slug} ref={element => { buttons.current[index] = element; }} id={`need-tab-${item.slug}`} type="button" role="tab" aria-selected={index === current} aria-controls="need-panel" tabIndex={index === current ? 0 : -1} onClick={() => setSelected(index)} onKeyDown={event => {
       let next = index;
-      if (event.key === "ArrowDown" || event.key === "ArrowRight") next = (index + 1) % needs.length;
-      else if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = (index + needs.length - 1) % needs.length;
+      if (event.key === "ArrowDown" || event.key === "ArrowRight") next = (index + 1) % available.length;
+      else if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = (index + available.length - 1) % available.length;
       else if (event.key === "Home") next = 0;
-      else if (event.key === "End") next = needs.length - 1;
+      else if (event.key === "End") next = available.length - 1;
       else return;
       event.preventDefault(); setSelected(next); buttons.current[next]?.focus();
-    }}><span className="need-number">0{index + 1}</span><ServiceIcon name={services.find(service => service.slug === item.slug)!.icon} size={23} /><span>{text(item.label,locale)}</span><ArrowUpRight size={20} /></button>)}</div>
-    <div className="need-detail" id="need-panel" role="tabpanel" aria-labelledby={`need-tab-${need.slug}`} tabIndex={0}><div className="need-detail-copy" key={need.slug}><span className="mini-label">{text(service.name,locale)}</span><h3>{text(need.question,locale)}</h3><p>{text(service.description,locale)}</p><div className="need-deliverables"><span>{t(locale, "home-experience.scope_examples")}</span><ul>{service.scope.slice(0,3).map(output => <li key={output.en}><Check size={15} />{text(output,locale)}</li>)}</ul></div><Link className="text-link" href={url(locale, `services/${need.slug}`)}>{t(locale, "home-experience.explore_this_service")}<ArrowUpRight size={18} /></Link></div><span className="need-watermark" aria-hidden="true">0{selected + 1}</span></div></div>
+    }}><span className="need-number">0{index + 1}</span><ServiceIcon name={item.service.icon} size={23} /><span>{text(item.label,locale)}</span><ArrowUpRight size={20} /></button>)}</div>
+    <div className="need-detail" id="need-panel" role="tabpanel" aria-labelledby={`need-tab-${need.slug}`} tabIndex={0}><div className="need-detail-copy" key={need.slug}><span className="mini-label">{text(service.name,locale)}</span><h3>{text(need.question,locale)}</h3><p>{text(service.description,locale)}</p><div className="need-deliverables"><span>{t(locale, "home-experience.scope_examples")}</span><ul>{service.scope.slice(0,3).map((output, i) => <li key={i}><Check size={15} />{text(output,locale)}</li>)}</ul></div><Link className="text-link" href={url(locale, `services/${need.slug}`)}>{t(locale, "home-experience.explore_this_service")}<ArrowUpRight size={18} /></Link></div><span className="need-watermark" aria-hidden="true">0{current + 1}</span></div></div>
   </div></section>;
 }

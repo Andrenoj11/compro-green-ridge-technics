@@ -2,7 +2,7 @@ import { t } from "@/lib/i18n";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Activity, ScanLine, Settings2, Leaf, ArrowRight } from "lucide-react";
-import { type Locale, type Localized, text, url, imageAlt } from "@/lib/content";
+import { type Locale, type Localized, text, url } from "@/lib/content";
 import { AnimatedLink } from "./motion";
 import { EngineeringAccent } from "./engineering-motion";
 
@@ -10,8 +10,7 @@ export function Brand({ light = false }: { light?: boolean }) {
   return <span className={`brand ${light ? "brand-light" : ""}`}><Image src="/images/logo-grt.svg" alt="Green Ridge Technics" width={1723} height={664} sizes="(max-width: 700px) 185px, 232px" className="brand-image" /></span>;
 }
 
-export function Photo({ src, locale, className = "", priority = false }: { src: string; locale: Locale; className?: string; priority?: boolean }) {
-  const alt = imageAlt[src as keyof typeof imageAlt];
+export function Photo({ src, locale, alt, className = "", priority = false }: { src: string; locale: Locale; alt?: Localized; className?: string; priority?: boolean }) {
   return <Image src={src} alt={alt ? text(alt, locale) : "Green Ridge Technics"} fill sizes="(max-width: 700px) 100vw, (max-width: 1100px) 75vw, 1400px" priority={priority} className={`object-cover ${className}`} />;
 }
 

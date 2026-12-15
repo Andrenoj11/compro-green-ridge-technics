@@ -5,12 +5,13 @@ import { useMotionPreference } from "./motion-preference";
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Check, Copy, Download, Mail } from "lucide-react";
-import { company, m, services, text, url, type Locale } from "@/lib/content";
+import { m, text, url, type Locale, type Localized } from "@/lib/content";
 import { t } from "@/lib/i18n";
 import { Turnstile } from "./turnstile";
 import { motion } from "motion/react";
 
-export function ContactForm({ locale, siteKey }: { locale: Locale; siteKey: string | null }) {
+export function ContactForm({ locale, siteKey, email, services }: { locale: Locale; siteKey: string | null; email: string; services: { slug: string; name: Localized }[] }) {
+  const company = { email };
   const reduced = useMotionPreference();
   const [summary, setSummary] = useState("");
   const [copied, setCopied] = useState(false);

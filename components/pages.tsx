@@ -25,16 +25,16 @@ import {
   m,
   text,
   url,
-  services,
+  services as bundledServices,
   projects,
-  articles,
-  pageInfo,
   common,
-  company,
-  careers,
-  profile,
+  imageAlt,
   type Locale,
 } from "@/lib/content";
+import { getContent, type SiteContent } from "@/lib/cms";
+
+type WithContent = { locale: Locale; content: SiteContent };
+const equipmentIcons = { wind: Wind, gauge: Gauge, thermometer: Thermometer, zap: Zap, "audio-lines": AudioLines, "scan-line": ScanLine } as const;
 import {
   Photo,
   ButtonLink,
@@ -59,7 +59,8 @@ function Note({ children }: { children: React.ReactNode }) {
   );
 }
 
-function About({ locale }: { locale: Locale }) {
+function About({ locale, content }: WithContent) {
+  const { company, profile } = content;
   const principleKeys = ["about.professionalism", "about.transparency", "about.accountability"] as const;
   return (
     <>
@@ -67,7 +68,7 @@ function About({ locale }: { locale: Locale }) {
         <div className="container about-story">
           <figure className="about-visual" data-reveal>
             <div className="about-visual-image">
-              <Photo src="/images/profile-about.png" locale={locale} />
+              <Photo src={profile.image} alt={content.alt[profile.image]} locale={locale} />
             </div>
             <figcaption className="about-location">
               <MapPin size={20} strokeWidth={1.4} aria-hidden="true" />
@@ -100,7 +101,7 @@ function About({ locale }: { locale: Locale }) {
           <div className="company-missions" data-reveal>
             <Eyebrow>{text(profile.missionLabel, locale)}</Eyebrow>
             <ol>{profile.missions.map((mission, index) => (
-              <li key={index}><span aria-hidden="true">0{index + 1}</span><p>{text(mission, locale)}</p></li>
+              <li key={index}><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><p>{text(mission, locale)}</p></li>
             ))}</ol>
           </div>
         </div>
@@ -118,7 +119,7 @@ function About({ locale }: { locale: Locale }) {
             </div>
             <blockquote><p>{text(profile.directorStatement, locale)}</p></blockquote>
             <figcaption>
-              <span className="director-initials" aria-hidden="true">MZP</span>
+              <span className="director-initials" aria-hidden="true">{profile.directorName.split(/\s+/).filter(Boolean).slice(0, 3).map(w => w[0]).join("").toUpperCase()}</span>
               <span><strong>{profile.directorName}</strong><span>{text(profile.directorRole, locale)} · PT Green Ridge Technics</span></span>
             </figcaption>
           </figure>
@@ -128,14 +129,14 @@ function About({ locale }: { locale: Locale }) {
   );
 }
 
-function Services({ locale }: { locale: Locale }) {
+function Services({ locale, content }: WithContent) {
   return (
     <section className="section">
       <div className="container service-list">
-        {services.map((s) => (
+        {content.services.map((s) => (
           <article className="service-detail-card" key={s.slug} data-reveal>
             <div className="service-detail-image">
-              <Photo src={s.image} locale={locale} />
+              <Photo src={s.image} alt={content.alt[s.image]} locale={locale} />
               <span>{s.number}</span>
             </div>
             <div className="service-detail-copy">
@@ -146,8 +147,8 @@ function Services({ locale }: { locale: Locale }) {
               <h2>{text(s.tagline, locale)}</h2>
               <p>{text(s.description, locale)}</p>
               <ul className="scope-list">
-                {s.scope.map((item) => (
-                  <li key={item.en}>
+                {s.scope.map((item, index) => (
+                  <li key={index}>
                     <Check size={16} />
                     {text(item, locale)}
                   </li>
@@ -164,14 +165,17 @@ function Services({ locale }: { locale: Locale }) {
   );
 }
 
-export function ServiceDetail({
+export async function ServiceDetail({
   locale,
   slug,
 }: {
   locale: Locale;
   slug: string;
 }) {
+  const content = await getContent();
+  const { services, articles } = content;
   const s = services.find((item) => item.slug === slug)!;
+  const related = articles.find(article => article.slug === (slug === "testing" ? "understanding-tab" : slug === "commissioning" ? "commissioning-from-the-start" : ""));
   return (
     <>
       <PageHero
@@ -181,7 +185,7 @@ export function ServiceDetail({
         description={{ ...s.description, [locale]: `${text(s.description, locale)} ${t(locale, "coverage.description")}` }}
       />
       <div className="container detail-hero-image">
-        <Photo src={s.image} locale={locale} priority />
+        <Photo src={s.image} alt={content.alt[s.image]} locale={locale} priority />
       </div>
       <section className="section">
         <div className="container detail-layout">
@@ -194,8 +198,8 @@ export function ServiceDetail({
             <h3>{t(locale, "pages.service_scope")}</h3>
             <ul className="large-scope-list">
               {s.scope.map((item, index) => (
-                <li key={item.en}>
-                  <span>0{index + 1}</span>
+                <li key={index}>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
                   {text(item, locale)}
                   <ArrowUpRight size={18} />
                 </li>
@@ -212,7 +216,7 @@ export function ServiceDetail({
               <summary>{text(s.guide.question, locale)}<span aria-hidden="true" /></summary>
               <p>{text(s.guide.answer, locale)}</p>
             </details>
-            {(slug === "testing" || slug === "commissioning") && <div className="service-reading"><h3>{t(locale, "service.related_heading")}</h3><TextLink href={url(locale, `insights/${slug === "testing" ? "understanding-tab" : "commissioning-from-the-start"}`)}>{text(articles.find(article => article.slug === (slug === "testing" ? "understanding-tab" : "commissioning-from-the-start"))!.title, locale)}</TextLink></div>}
+            {related && <div className="service-reading"><h3>{t(locale, "service.related_heading")}</h3><TextLink href={url(locale, `insights/${related.slug}`)}>{text(related.title, locale)}</TextLink></div>}
           </div>
           <aside className="detail-sidebar">
             <span className="mini-label">
@@ -273,7 +277,7 @@ export function ProjectDetail({
   slug: string;
 }) {
   const project = projects.find((p) => p.slug === slug)!;
-  const service = services.find((s) => s.slug === project.service)!;
+  const service = bundledServices.find((s) => s.slug === project.service)!;
   return (
     <>
       <PageHero
@@ -283,7 +287,7 @@ export function ProjectDetail({
         description={project.description}
       />
       <div className="container detail-hero-image">
-        <Photo src={project.image} locale={locale} priority />
+        <Photo src={project.image} alt={imageAlt[project.image as keyof typeof imageAlt]} locale={locale} priority />
         <span className="image-tag">
           {t(locale, "interactive.illustrative_study")}
         </span>
@@ -341,12 +345,12 @@ export function ProjectDetail({
   );
 }
 
-function Insights({ locale }: { locale: Locale }) {
+function Insights({ locale, content }: WithContent) {
   return (
     <section className="section">
       <div className="container">
         <div className="article-grid">
-          {articles.map((article) => (
+          {content.articles.map((article) => (
             <Link
               className="article-card"
               key={article.slug}
@@ -354,7 +358,7 @@ function Insights({ locale }: { locale: Locale }) {
               data-reveal
             >
               <div className="article-image">
-                <Photo src={article.image} locale={locale} />
+                <Photo src={article.image} alt={content.alt[article.image]} locale={locale} />
                 <span className="article-arrow">
                   <ArrowUpRight size={20} />
                 </span>
@@ -375,14 +379,15 @@ function Insights({ locale }: { locale: Locale }) {
   );
 }
 
-export function ArticleDetail({
+export async function ArticleDetail({
   locale,
   slug,
 }: {
   locale: Locale;
   slug: string;
 }) {
-  const article = articles.find((a) => a.slug === slug)!;
+  const content = await getContent();
+  const article = content.articles.find((a) => a.slug === slug)!;
   return (
     <>
       <section className="article-heading container">
@@ -404,7 +409,7 @@ export function ArticleDetail({
         </div>
       </section>
       <div className="container detail-hero-image">
-        <Photo src={article.image} locale={locale} priority />
+        <Photo src={article.image} alt={content.alt[article.image]} locale={locale} priority />
       </div>
       <section className="section article-body">
         {article.paragraphs.map((paragraph, i) => (
@@ -422,58 +427,23 @@ export function ArticleDetail({
   );
 }
 
-function Equipment({ locale }: { locale: Locale }) {
-  const items = [
-    {
-      Icon: Wind,
-      name: m("pages.airflow_measurement"),
-      detail: m("pages.instruments_for_measuring_air_velocity_and_volume"),
-      examples: m("ui.airflow_instruments"),
-    },
-    {
-      Icon: Gauge,
-      name: m("pages.pressure_measurement"),
-      detail: m("pages.pressure_and_differential_pressure_measurement_to_understand"),
-      examples: m("ui.pressure_instruments"),
-    },
-    {
-      Icon: Thermometer,
-      name: m("pages.thermal_measurement"),
-      detail: m("pages.temperature_and_humidity_monitoring_for_environmental_and"),
-      examples: m("ui.thermal_instruments"),
-    },
-    {
-      Icon: Zap,
-      name: m("pages.electrical_measurement"),
-      detail: m("pages.instrument_categories_for_assessing_electrical_parameters_within"),
-      examples: m("ui.electrical_instruments"),
-    },
-    {
-      Icon: AudioLines,
-      name: m("pages.environmental_measurement"),
-      detail: m("pages.assessment_of_working_environments_and_equipment_response"),
-      examples: m("ui.environmental_instruments"),
-    },
-    {
-      Icon: ScanLine,
-      name: m("pages.documentation_tracking"),
-      detail: m("pages.structured_records_for_tracking_findings_follow_up"),
-      examples: m("ui.documentation_instruments"),
-    },
-  ];
+function Equipment({ locale, content }: WithContent) {
   return (
     <section className="section">
       <div className="container">
         <div className="equipment-grid">
-          {items.map((item) => (
-            <article className="equipment-card" key={item.name.en} data-reveal>
-              <item.Icon size={33} strokeWidth={1.3} />
-              <EngineeringAccent variant="measurement" />
-              <h2>{text(item.name, locale)}</h2>
-              <p>{text(item.detail, locale)}</p>
-              <span>{text(item.examples,locale)}</span>
-            </article>
-          ))}
+          {content.equipment.map((item, index) => {
+            const Icon = equipmentIcons[item.icon as keyof typeof equipmentIcons] ?? ScanLine;
+            return (
+              <article className="equipment-card" key={index} data-reveal>
+                <Icon size={33} strokeWidth={1.3} />
+                <EngineeringAccent variant="measurement" />
+                <h2>{text(item.name, locale)}</h2>
+                <p>{text(item.detail, locale)}</p>
+                <span>{text(item.examples, locale)}</span>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -553,7 +523,8 @@ function Certifications({ locale }: { locale: Locale }) {
   );
 }
 
-function Careers({ locale }: { locale: Locale }) {
+function Careers({ locale, content }: WithContent) {
+  const { careers } = content;
   return (
     <>
       <section className="section">
@@ -582,7 +553,7 @@ function Careers({ locale }: { locale: Locale }) {
             </div>
           </div>
           <div className="careers-photo" data-reveal>
-            <Photo src="/images/industrial.jpg" locale={locale} />
+            <Photo src="/images/industrial.jpg" alt={imageAlt["/images/industrial.jpg"]} locale={locale} />
           </div>
         </div>
       </section>
@@ -611,7 +582,7 @@ function Careers({ locale }: { locale: Locale }) {
                         <h3>{job.title}</h3>
                         <p>{text(job.summary, locale)}</p>
                         <ul className="job-tags">
-                          {job.tags.map((tag) => <li key={tag.en}>{text(tag, locale)}</li>)}
+                          {job.tags.map((tag, i) => <li key={i}>{text(tag, locale)}</li>)}
                         </ul>
                       </div>
                       <a className="button button-green" href={careers.applyUrl} target="_blank" rel="noopener noreferrer">
@@ -625,17 +596,17 @@ function Careers({ locale }: { locale: Locale }) {
                         <div className="job-columns">
                           <div>
                             <h4>{t(locale, "careers.responsibilities")}</h4>
-                            <ul>{job.responsibilities.map((item) => <li key={item.en}>{text(item, locale)}</li>)}</ul>
+                            <ul>{job.responsibilities.map((item, i) => <li key={i}>{text(item, locale)}</li>)}</ul>
                           </div>
                           <div>
                             <h4>{t(locale, "careers.qualifications")}</h4>
-                            <ul>{job.qualifications.map((item) => <li key={item.en}>{text(item, locale)}</li>)}</ul>
+                            <ul>{job.qualifications.map((item, i) => <li key={i}>{text(item, locale)}</li>)}</ul>
                           </div>
                         </div>
                         <div className="job-advantages">
                           <h4>{t(locale, "careers.added_advantages")}</h4>
                           <ul className="job-tags">
-                            {job.advantages.map((item) => <li key={item.en}>{text(item, locale)}</li>)}
+                            {job.advantages.map((item, i) => <li key={i}>{text(item, locale)}</li>)}
                           </ul>
                         </div>
                       </div>
@@ -645,7 +616,7 @@ function Careers({ locale }: { locale: Locale }) {
               </div>
               <p className="jobs-apply-note">
                 {t(locale, "careers.apply_note")}{" "}
-                <a href={careers.applyUrl} target="_blank" rel="noopener noreferrer">{careers.applyUrl.replace("https://", "")}</a>
+                <a href={careers.applyUrl} target="_blank" rel="noopener noreferrer">{careers.applyUrl.replace(/^https?:\/\//, "")}</a>
               </p>
             </>
           ) : (
@@ -668,7 +639,8 @@ function Careers({ locale }: { locale: Locale }) {
   );
 }
 
-function Contact({ locale }: { locale: Locale }) {
+function Contact({ locale, content }: WithContent) {
+  const { company } = content;
   return (
     <section className="section">
       <div className="container contact-layout">
@@ -715,7 +687,7 @@ function Contact({ locale }: { locale: Locale }) {
             ))}
           </div>
         </aside>
-        <ContactForm locale={locale} siteKey={getContactConfig()?.siteKey || null} />
+        <ContactForm locale={locale} siteKey={getContactConfig()?.siteKey || null} email={company.email} services={content.services.map(s => ({ slug: s.slug, name: s.name }))} />
       </div>
     </section>
   );
@@ -742,40 +714,42 @@ function Privacy({ locale }: { locale: Locale }) {
   );
 }
 
-export function ContentPage({
+export async function ContentPage({
   locale,
   path,
 }: {
   locale: Locale;
   path: string;
 }) {
-  const info = pageInfo[path];
+  const content = await getContent();
+  const { eyebrow, title, description } = content.pages[path];
+  const hero = { eyebrow, title, description };
   if (path === "about") {
-    return <div className="about-page"><PageHero locale={locale} {...info} /><About locale={locale} /><CallToAction locale={locale} /></div>;
+    return <div className="about-page"><PageHero locale={locale} {...hero} /><About locale={locale} content={content} /><CallToAction locale={locale} /></div>;
   }
   return (
     <>
-      <PageHero locale={locale} {...info} title={path === "services" ? m("seo.services.title") : info.title} description={path === "services" ? m("seo.home.description") : info.description} />
+      <PageHero locale={locale} {...hero} />
       {path === "services" ? (
-        <Services locale={locale} />
+        <Services locale={locale} content={content} />
       ) : path === "projects" ? (
         <ProjectList locale={locale} />
       ) : path === "insights" ? (
-        <Insights locale={locale} />
+        <Insights locale={locale} content={content} />
       ) : path === "gallery" ? (
         <section className="section">
           <div className="container">
-            <Gallery locale={locale} />
+            <Gallery locale={locale} photos={content.gallery.map(photo => ({ ...photo, alt: content.alt[photo.image] }))} />
           </div>
         </section>
       ) : path === "tools" ? (
-        <Equipment locale={locale} />
+        <Equipment locale={locale} content={content} />
       ) : path === "certifications" ? (
         <Certifications locale={locale} />
       ) : path === "careers" ? (
-        <Careers locale={locale} />
+        <Careers locale={locale} content={content} />
       ) : path === "contact" ? (
-        <Contact locale={locale} />
+        <Contact locale={locale} content={content} />
       ) : (
         <Privacy locale={locale} />
       )}

@@ -1,18 +1,10 @@
-import { t, locales, languageTags, openGraphLocales, type MessageKey } from "./i18n";
+import { t, locales, languageTags, openGraphLocales } from "./i18n";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { articles, m, pageInfo, paths, services, text, url, type Locale } from "./content";
+import { text, url, type Locale } from "./content";
+import { getContent, routeInfo } from "./cms";
 
 export const indexable = process.env.SITE_INDEXABLE === "true";
-
-const searchPages: Record<string, { title: MessageKey; description: MessageKey }> = {
-  "": { title: "seo.home.title", description: "seo.home.description" },
-  services: { title: "seo.services.title", description: "seo.home.description" },
-  "services/management": { title: "seo.management.title", description: "seo.management.description" },
-  "services/inspection": { title: "seo.inspection.title", description: "seo.inspection.description" },
-  "services/testing": { title: "seo.testing.title", description: "seo.testing.description" },
-  "services/commissioning": { title: "seo.commissioning.title", description: "seo.commissioning.description" },
-};
 
 export async function siteOrigin() {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
@@ -22,19 +14,8 @@ export async function siteOrigin() {
   return `${protocol}://${host}`;
 }
 
-export function routeInfo(path: string) {
-  if (!paths.includes(path)) return null;
-  if (searchPages[path]) return { title: m(searchPages[path].title), description: m(searchPages[path].description) };
-  if (!path) return { title: m("content.testing_inspection_commissioning"), description: m("content.green_ridge_technics_your_technical_partner_for") };
-  if (pageInfo[path]) return pageInfo[path];
-  const [section, slug] = path.split("/");
-  if (section === "services") { const service = services.find(s => s.slug === slug); if (service) return { title: service.name, description: service.description }; }
-  if (section === "insights") { const article = articles.find(a => a.slug === slug); if (article) return { title: article.title, description: article.excerpt }; }
-  return null;
-}
-
 export async function pageMetadata(locale: Locale, path: string): Promise<Metadata> {
-  const info = routeInfo(path);
+  const info = routeInfo(await getContent(), path);
   if (!info) return { title: t(locale,"ui.not_found"), robots: { index: false, follow: false } };
   const origin = await siteOrigin();
   const title = `${text(info.title, locale).replace(/\n/g, " ")} | Green Ridge Technics`;

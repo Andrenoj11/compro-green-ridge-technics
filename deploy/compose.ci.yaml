@@ -10,6 +10,9 @@ services:
     env_file:
       - path: /etc/green-ridge-ci/contact.env
         required: false
+      # CMS_API_URL and REVALIDATE_SECRET for the Green Ridge CMS (optional).
+      - path: /etc/green-ridge-ci/cms.env
+        required: false
     environment:
       NEXT_PUBLIC_SITE_URL: https://www.greenridgetechnics.com
       SITE_INDEXABLE: "true"
