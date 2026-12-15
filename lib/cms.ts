@@ -14,7 +14,8 @@ export type Service = {
 };
 export type Article = { slug: string; title: Localized; excerpt: Localized; category: Localized; image: string; read: number; paragraphs: Localized[] };
 export type Job = {
-  slug: string; title: string; summary: Localized; experience: Localized; monthsOfExperience: number;
+  slug: string; title: string; applyUrl: string; datePosted: string; validThrough: string;
+  summary: Localized; experience: Localized; monthsOfExperience: number;
   tags: Localized[]; responsibilities: Localized[]; qualifications: Localized[]; advantages: Localized[];
 };
 export type PageInfo = { eyebrow: Localized; title: Localized; description: Localized; seoTitle?: Localized; seoDescription?: Localized };
@@ -27,7 +28,7 @@ export type SiteContent = {
   home: { heroImage: string; faq: { question: Localized; answer: Localized }[] };
   services: Service[];
   articles: Article[];
-  careers: { applyUrl: string; datePosted: string; validThrough: string; jobs: Job[] };
+  careers: { jobs: Job[] };
   gallery: GalleryPhoto[];
   equipment: EquipmentItem[];
   /** Hero text per page key (about, services, …) and SEO for "home". */
@@ -75,7 +76,6 @@ function fromBundle(b: Bundle): SiteContent {
   const s = b.singletons ?? {};
   const c = b.collections ?? {};
   const list = <T,>(key: string, fallback: T[]): T[] => (Array.isArray(c[key]) ? (c[key] as T[]) : fallback);
-  const careers = s.careers as Omit<SiteContent["careers"], "jobs"> | undefined;
   const pages = s.pages as Record<string, PageInfo> | undefined;
   const alt: Record<string, Localized> = { ...bundled.alt };
   for (const [url, m] of Object.entries(b.media ?? {})) alt[url] = m.alt;
@@ -86,7 +86,7 @@ function fromBundle(b: Bundle): SiteContent {
     home: (s.home as SiteContent["home"]) ?? bundled.home,
     services: list("services", bundled.services),
     articles: list("articles", bundled.articles),
-    careers: { ...(careers ?? bundled.careers), jobs: list("jobs", bundled.careers.jobs) },
+    careers: { jobs: list("jobs", bundled.careers.jobs) },
     gallery: list("gallery", bundled.gallery),
     equipment: list("equipment", bundled.equipment),
     pages: pages ? { ...bundled.pages, ...pages } : bundled.pages,

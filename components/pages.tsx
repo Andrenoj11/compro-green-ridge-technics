@@ -585,7 +585,7 @@ function Careers({ locale, content }: WithContent) {
                           {job.tags.map((tag, i) => <li key={i}>{text(tag, locale)}</li>)}
                         </ul>
                       </div>
-                      <a className="button button-green" href={careers.applyUrl} target="_blank" rel="noopener noreferrer">
+                      <a className="button button-green" href={job.applyUrl} target="_blank" rel="noopener noreferrer">
                         <span>{t(locale, "careers.apply_now")}</span>
                         <ArrowUpRight size={18} aria-hidden="true" />
                       </a>
@@ -614,10 +614,6 @@ function Careers({ locale, content }: WithContent) {
                   </article>
                 ))}
               </div>
-              <p className="jobs-apply-note">
-                {t(locale, "careers.apply_note")}{" "}
-                <a href={careers.applyUrl} target="_blank" rel="noopener noreferrer">{careers.applyUrl.replace(/^https?:\/\//, "")}</a>
-              </p>
             </>
           ) : (
           <div className="empty-state">
