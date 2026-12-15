@@ -313,3 +313,37 @@ export const common = {
   allArticles: m("content.all_insights"),
   demo: m("content.illustrative_project_not_an_actual_portfolio_entry"),
 };
+
+// Content below was previously inlined in components. It is the fallback used
+// when the CMS is not configured or unreachable (see lib/cms.ts).
+export const heroImage = "/images/data-center.jpg";
+export const profileImage = "/images/profile-about.png";
+
+export const faq = [
+  { question: m("home.do_i_need_all_of_the_services"), answer: m("home.not_necessarily_the_scope_can_be_tailored") },
+  { question: m("home.when_should_we_start_a_conversation"), answer: m("home.as_soon_as_project_requirements_start_taking") },
+  { question: m("home.what_should_i_prepare_for_an_initial"), answer: m("home.facility_type_location_service_requirements_and_an") },
+  { question: m("home.what_does_the_verification_process_deliver"), answer: m("home.deliverables_match_the_agreed_service_such_as") },
+];
+
+export const gallery = [
+  { image: "/images/data-center.jpg", title: m("interactive.digital_infrastructure"), category: "facilities" },
+  { image: "/images/engineering.jpg", title: m("interactive.focused_on_every_detail"), category: "engineering" },
+  { image: "/images/building.jpg", title: m("interactive.a_wider_perspective"), category: "facilities" },
+  { image: "/images/industrial.jpg", title: m("interactive.behind_system_performance"), category: "engineering" },
+];
+
+export const equipment = [
+  { icon: "wind", name: m("pages.airflow_measurement"), detail: m("pages.instruments_for_measuring_air_velocity_and_volume"), examples: m("ui.airflow_instruments") },
+  { icon: "gauge", name: m("pages.pressure_measurement"), detail: m("pages.pressure_and_differential_pressure_measurement_to_understand"), examples: m("ui.pressure_instruments") },
+  { icon: "thermometer", name: m("pages.thermal_measurement"), detail: m("pages.temperature_and_humidity_monitoring_for_environmental_and"), examples: m("ui.thermal_instruments") },
+  { icon: "zap", name: m("pages.electrical_measurement"), detail: m("pages.instrument_categories_for_assessing_electrical_parameters_within"), examples: m("ui.electrical_instruments") },
+  { icon: "audio-lines", name: m("pages.environmental_measurement"), detail: m("pages.assessment_of_working_environments_and_equipment_response"), examples: m("ui.environmental_instruments") },
+  { icon: "scan-line", name: m("pages.documentation_tracking"), detail: m("pages.structured_records_for_tracking_findings_follow_up"), examples: m("ui.documentation_instruments") },
+];
+
+export const seoText = {
+  home: { title: m("seo.home.title"), description: m("seo.home.description") },
+  services: { title: m("seo.services.title"), description: m("seo.home.description") },
+  service: (slug: string) => ({ title: m(`seo.${slug}.title` as never), description: m(`seo.${slug}.description` as never) }),
+};

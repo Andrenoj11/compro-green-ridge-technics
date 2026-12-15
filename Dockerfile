@@ -6,9 +6,12 @@ RUN npm ci
 FROM dependencies AS builder
 ARG NEXT_PUBLIC_SITE_URL
 ARG SITE_INDEXABLE=false
+# Public base URL of CMS images (e.g. https://media.gr-tech.id), allowed by next/image.
+ARG CMS_MEDIA_URL=
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 ENV SITE_INDEXABLE=$SITE_INDEXABLE
+ENV CMS_MEDIA_URL=$CMS_MEDIA_URL
 COPY . .
 RUN npm run build
 

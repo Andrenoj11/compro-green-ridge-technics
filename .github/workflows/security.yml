@@ -43,6 +43,7 @@ jobs:
           docker build --pull
           --build-arg NEXT_PUBLIC_SITE_URL=https://www.greenridgetechnics.com
           --build-arg SITE_INDEXABLE=false
+          --build-arg CMS_MEDIA_URL=${{ vars.CMS_MEDIA_URL }}
           --label org.opencontainers.image.source=https://github.com/Andrenoj11/compro-green-ridge-technics
           -t green-ridge:ci .
       - name: Test production container

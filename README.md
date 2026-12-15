@@ -51,7 +51,15 @@ remains intact; enhanced Motion/Anime.js effects apply to the other pages.
 
 The company description, address, vision, mission, director statement, and four service groups follow the supplied 2026 company profile. Other photography and introductory articles remain presentation assets. Projects are currently hidden. The certifications page makes no certification claims, and careers does not invent open positions.
 
-The contact form validates inputs and prepares a project brief in page memory. Visitors can copy or download it; it does **not** submit or save personal information. The company email, `support@gr-tech.id`, is configured in `lib/content.ts` and appears as a contact link and a mailto action on the prepared brief. The mailto action opens the visitor's email application with the brief addressed to the company. A real submission endpoint can be added later. No CMS, database, analytics, or marketing cookies are implemented.
+## CMS
+
+Content can be managed in the Green Ridge CMS (Go API + React admin, separate repository `cms-green-ridge-technics`). `lib/cms.ts` reads `GET $CMS_API_URL/api/public/content`, caches it under the `cms` tag, and the CMS calls `POST /api/revalidate` (Bearer `REVALIDATE_SECRET`) after every publish, so changes appear within seconds. CMS images are served from `CMS_MEDIA_URL` (Cloudflare R2), which must be set at build time for `next/image`.
+
+Managed in the CMS: company information, home hero and FAQ, About profile, services, insights, careers and open positions, gallery, equipment, and page headings / SEO text in all four languages. Interface labels (buttons, navigation, form text) stay in `messages/*.json`.
+
+Without `CMS_API_URL`, or before the CMS has answered once, the site uses the bundled content in `lib/content.ts`. If the CMS becomes unreachable, the last content received is kept. New service slugs must also be added to the allow-list in `lib/contact/validation.ts` to be selectable in contact submissions.
+
+The contact form validates inputs and prepares a project brief in page memory. Visitors can copy or download it; it does **not** submit or save personal information. The company email, `support@gr-tech.id`, is configured in `lib/content.ts` and appears as a contact link and a mailto action on the prepared brief. The mailto action opens the visitor's email application with the brief addressed to the company. No analytics or marketing cookies are implemented.
 
 ## SEO
 
