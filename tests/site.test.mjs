@@ -195,7 +195,12 @@ test('about page includes the company profile, four missions, and director state
 test('careers page lists the open positions with an apply link and JobPosting data in every locale', async () => {
   for (const locale of ['id', 'en', 'ar', 'zh']) {
     const html = await (await get(`/${locale}/careers`)).text();
-    for (const phrase of ['Proposal Engineer', 'Junior Commissioning Engineer', 'href="https://bit.ly/KandidatJuniorComissioningEngineer_ProposalEngineer"', 'id="proposal-engineer"', 'id="junior-commissioning-engineer"']) assert.ok(html.includes(phrase), `${locale}: ${phrase}`);
+    for (const phrase of ['Proposal Engineer', 'Junior Commissioning Engineer', 'id="proposal-engineer"', 'id="junior-commissioning-engineer"']) assert.ok(html.includes(phrase), `${locale}: ${phrase}`);
+    // Each job card carries its own apply link.
+    for (const slug of ['proposal-engineer', 'junior-commissioning-engineer']) {
+      const card = html.match(new RegExp(`<article[^>]*id="${slug}"[\\s\\S]*?</article>`))?.[0] ?? '';
+      assert.ok(card.includes('href="https://bit.ly/KandidatJuniorComissioningEngineer_ProposalEngineer"'), `${locale} ${slug}: apply link`);
+    }
     const graph = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])['@graph'];
     const postings = graph.filter(item => item['@type'] === 'JobPosting');
     assert.deepEqual(postings.map(item => item.title), ['Proposal Engineer', 'Junior Commissioning Engineer'], locale);

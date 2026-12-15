@@ -378,8 +378,6 @@ html[lang=zh] .about-page h1,html[lang=zh] .about-page h2{letter-spacing:0;line-
 .job-columns li:before{content:'';position:absolute;inset-inline-start:0;top:.65em;width:7px;height:7px;background:#7aaf45}
 .job-advantages{margin-top:34px;padding-top:26px;border-top:1px solid var(--line)}
 .job-advantages .job-tags{margin-top:0}
-.jobs-apply-note{margin-top:26px;font-size:var(--text-small);color:var(--muted)}
-.jobs-apply-note a{color:var(--forest);font-weight:650;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 @media(max-width:1020px){
   .job-card-head{grid-template-columns:auto 1fr}
   .job-card-head .button{grid-column:2;justify-self:start}

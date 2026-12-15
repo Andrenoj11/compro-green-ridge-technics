@@ -12,14 +12,18 @@ export const company = {
 };
 
 // Open positions follow the December 2026 LinkedIn hiring post. Empty `jobs` shows the "no open positions" state.
-// The post states no deadline; validThrough defaults to 60 days after posting.
-export const careers = {
+// Each job has its own apply link and dates. The post states no deadline; validThrough defaults to 60 days after posting.
+const hiringPost = {
   applyUrl: "https://bit.ly/KandidatJuniorComissioningEngineer_ProposalEngineer",
   datePosted: "2026-12-08",
   validThrough: "2027-02-06",
+};
+
+export const careers = {
   jobs: [
     {
       slug: "proposal-engineer",
+      ...hiringPost,
       title: "Proposal Engineer",
       summary: m("careers.proposal.summary"),
       experience: m("careers.proposal.experience"),
@@ -31,6 +35,7 @@ export const careers = {
     },
     {
       slug: "junior-commissioning-engineer",
+      ...hiringPost,
       title: "Junior Commissioning Engineer",
       summary: m("careers.junior.summary"),
       experience: m("careers.junior.experience"),
